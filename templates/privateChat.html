@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>私聊界面</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Arial', sans-serif;
+    }
+
+    body {
+      background-color: #f5f5f5;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-container {
+      display: flex;
+      flex: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      background-color: #fff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .contact-list {
+      width: 300px;
+      border-right: 1px solid #e0e0e0;
+      overflow-y: auto;
+    }
+
+    .contact-header {
+      padding: 15px;
+      background-color: #f8f8f8;
+      border-bottom: 1px solid #e0e0e0;
+      font-weight: bold;
+    }
+
+    .contact-item {
+      padding: 15px;
+      border-bottom: 1px solid #e0e0e0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .contact-item:hover {
+      background-color: #f0f0f0;
+    }
+
+    .contact-item.active {
+      background-color: #e0e0e0;
+    }
+
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      background-color: #ccc;
+      overflow: hidden;
+    }
+
+    .contact-info {
+      flex: 1;
+    }
+
+    .contact-name {
+      font-weight: bold;
+      margin-bottom: 3px;
+    }
+
+    .contact-last-msg {
+      font-size: 13px;
+      color: #666;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      padding: 15px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+    }
+
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+      background-color: #ccc;
+    }
+
+    .chat-name {
+      font-weight: bold;
+    }
+
+    .chat-status {
+      font-size: 12px;
+      color: #666;
+    }
+
+    .messages-container {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background-color: #f9f9f9;
+    }
+
+    .message {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .message.received {
+      align-items: flex-start;
+    }
+
+    .message.sent {
+      align-items: flex-end;
+    }
+
+    .message-content {
+      max-width: 70%;
+      padding: 10px 15px;
+      border-radius: 18px;
+      margin-top: 5px;
+      position: relative;
+    }
+
+    .message.received .message-content {
+      background-color: #fff;
+      border: 1px solid #e0e0e0;
+    }
+
+    .message.sent .message-content {
+      background-color: #0084ff;
+      color: white;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: #999;
+      margin-top: 3px;
+    }
+
+    .input-area {
+      padding: 15px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      background-color: #fff;
+    }
+
+    .message-input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 20px;
+      outline: none;
+      resize: none;
+      height: 40px;
+      max-height: 120px;
+    }
+
+    .send-button {
+      margin-left: 10px;
+      padding: 8px 15px;
+      background-color: #0084ff;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .send-button:hover {
+      background-color: #0073e6;
+    }
+
+    .send-button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    /* 每个联系人的聊天容器 */
+    .chat-view {
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    /* 未读消息标记 */
+    .unread-badge {
+      color: red;
+      margin-left: 5px;
+      font-size: 12px;
+    }
+
+  </style>
+</head>
+<body>
+<div class="chat-container">
+  <!-- 联系人列表 -->
+  <div class="contact-list" id="contactList">
+    <div class="contact-header">联系人</div>
+  </div>
+
+  <!-- 聊天区域 -->
+  <div class="chat-area">
+    <div class="chat-header">
+      <div class="chat-avatar"></div>
+      <div>
+        <div class="chat-name" id="currentChatUser">请选择联系人</div>
+        <div class="chat-status">在线</div>
+      </div>
+    </div>
+
+    <div class="messages-container" id="messages-container">
+    </div>
+
+    <div class="input-area">
+      <textarea class="message-input" id="message-input" placeholder="输入消息..."></textarea>
+      <button class="send-button" id="send-button">发送</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const token = urlParams.get('token');
+  const header = document.getElementById('currentChatUser');
+  const users = JSON.parse('{{ .usersJSON }}');
+  const contactList = document.getElementById("contactList");
+  const serverHost = window.location.host;
+  var socket = new WebSocket(`ws://${serverHost}/websocket_private?token=${token}`);
+  const chatArea = document.getElementById("messages-container"); // 主聊天区域
+  const sendBtn = document.getElementById("send-button");
+  const input = document.getElementById("message-input");
+  const name=JSON.parse('{{ .nameJSON }}')
+  var isBegin=true
+  var currentChatUser = null; // 当前选中的联系人
+
+  // 为每个联系人创建独立的聊天容器
+  const chatContainers = {};
+  users.forEach(user => {
+    const container = document.createElement('div');
+    container.className = 'messages-container';
+    container.dataset.user = user;
+    container.style.display = 'none'; // 默认隐藏
+    chatArea.appendChild(container);
+    chatContainers[user] = container;
+  });
+
+  // 初始化联系人列表
+  users.forEach(user => {
+    const contactItem = document.createElement("div");
+    contactItem.className = "contact-item";
+    contactItem.innerHTML = `
+      <div class="contact-avatar"></div>
+      <div class="contact-info">
+        <div class="contact-name">${user}</div>
+        <div class="contact-last-msg">点击开始聊天</div>
+      </div>
+    `;
+
+    contactItem.addEventListener("click", function() {
+      // 隐藏当前聊天容器
+      if (currentChatUser) {
+        chatContainers[currentChatUser].style.display = 'none';
+      }
+
+      // 显示新联系人的聊天容器
+      currentChatUser = user;
+      header.textContent = user;
+      chatContainers[user].style.display = 'block';
+      chatContainers[user].scrollTop = chatContainers[user].scrollHeight;
+    });
+
+    contactList.appendChild(contactItem);
+  });
+
+  // 发送消息
+  sendBtn.addEventListener("click", function(e) {
+    if (currentChatUser && input.value) {
+      isBegin=false
+      socket.send(currentChatUser + ":" + input.value);
+// 添加到当前聊天容器
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'message sent';
+      msgDiv.innerHTML = `
+        <div class="message-content">${input.value}</div>
+        <div class="message-time">${new Date().toLocaleTimeString([], {    year: 'numeric', month: 'numeric',day: 'numeric',hour: '2-digit', minute:'2-digit'})}</div>`;
+      chatContainers[currentChatUser].appendChild(msgDiv);
+      chatContainers[currentChatUser].scrollTop = chatContainers[currentChatUser].scrollHeight;
+      input.value = "";
+    }
+  });
+
+  // 接收消息
+  socket.onmessage = function (e) {
+    const data = JSON.parse(e.data);
+    const msgDiv = document.createElement('div');
+    if (data.yourself) {
+      if(isBegin) {
+        msgDiv.className = 'message sent';
+        msgDiv.innerHTML = `
+      <div class="message-content">${data.content}</div>
+      <div class="message-time">${data.timestamp}</div>`;
+        const targetContainer = chatContainers[data.sender]
+        //if (targetContainer) {
+        targetContainer.appendChild(msgDiv);
+        targetContainer.scrollTop = targetContainer.scrollHeight;
+        //}
+      }
+    }
+    else{
+      msgDiv.className = 'message received';
+      msgDiv.innerHTML = `
+      <div class="message-content">${data.content}</div>
+      <div class="message-time">${data.timestamp}</div>`;              //new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})
+      // 根据发送者决定放入哪个容器
+      const targetContainer = chatContainers[data.sender] || chatContainers[currentChatUser];
+      //if (targetContainer) {
+        targetContainer.appendChild(msgDiv);
+        targetContainer.scrollTop = targetContainer.scrollHeight;
+      //}
+    }
+
+  };
+</script>
+
+</body>
+</html>

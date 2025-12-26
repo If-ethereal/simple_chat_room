@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天模式选择</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5f5f5;
+            margin: 0;
+        }
+
+        .selection-container {
+            display: flex;
+            gap: 30px;
+        }
+
+        .mode-button {
+            width: 180px;
+            height: 180px;
+            border-radius: 20px;
+            background: white;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .mode-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .mode-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .mode-text {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        #chatroom-button .mode-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%234285F4"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>');
+        }
+
+        #private-chat-button .mode-icon {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%2334A853"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 10c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>');
+        }
+    </style>
+</head>
+<body>
+<div class="selection-container">
+    <button id="chatroom-button" class="mode-button">
+        <div class="mode-icon"></div>
+        <div class="mode-text">聊天室</div>
+    </button>
+    <button id="private-chat-button" class="mode-button">
+        <div class="mode-icon"></div>
+        <div class="mode-text">私聊</div>
+    </button>
+</div>
+
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const token = urlParams.get('token');
+    const chatroombtn=document.getElementById('chatroom-button')
+    const privatechatbtn=document.getElementById('private-chat-button')
+    const serverHost = window.location.host;
+    chatroombtn.addEventListener('click',function (){
+        targetUrl = `http://${serverHost}/publicChat?token=${token}`;
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 300);
+    });
+    privatechatbtn.addEventListener('click',function (){
+        targetUrl = `http://${serverHost}/privateChat?token=${token}`;
+        setTimeout(() => {
+            window.location.href = targetUrl;
+        }, 300);
+    });
+</script>
+
+
+<!-- 这里可以添加你自己的script脚本 -->
+</body>
+</html>
